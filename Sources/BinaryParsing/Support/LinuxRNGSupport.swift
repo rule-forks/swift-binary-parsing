@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,11 +7,11 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 #if $Embedded && os(Linux)
-// Temporary workaround for lack of random support on embedded Linux
-// swift-format-ignore: AlwaysUseLowerCamelCase
-@_cdecl("arc4random_buf")
-func arc4random_buf(_ buf: UnsafeMutableRawPointer, _ nbytes: Int) {}
+    // swift-format-ignore: AlwaysUseLowerCamelCase
+    @_cdecl("arc4random_buf")
+    func arc4random_buf(_ buf: UnsafeMutableRawPointer, _ nbytes: Int) {}
 #endif

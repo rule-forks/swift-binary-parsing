@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,39 +7,40 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 import SwiftSyntax
 
 class SyntaxVisitorPredicate<T>: SyntaxVisitor {
-  var result: T?
+    var result: T?
 
-  required override init(viewMode: SyntaxTreeViewMode) {
-    super.init(viewMode: viewMode)
-  }
+    override required init(viewMode: SyntaxTreeViewMode) {
+        super.init(viewMode: viewMode)
+    }
 
-  static func find(_ node: some SyntaxProtocol) -> T? {
-    let visitor = Self(viewMode: .sourceAccurate)
-    visitor.result = nil
-    visitor.walk(node)
-    return visitor.result
-  }
+    static func find(_ node: some SyntaxProtocol) -> T? {
+        let visitor = Self(viewMode: .sourceAccurate)
+        visitor.result = nil
+        visitor.walk(node)
+        return visitor.result
+    }
 }
 
 extension SyntaxVisitorPredicate where T == Void {
-  static func check(_ node: some SyntaxProtocol) -> Bool {
-    let visitor = Self(viewMode: .sourceAccurate)
-    visitor.result = nil
-    visitor.walk(node)
-    return visitor.result != nil
-  }
+    static func check(_ node: some SyntaxProtocol) -> Bool {
+        let visitor = Self(viewMode: .sourceAccurate)
+        visitor.result = nil
+        visitor.walk(node)
+        return visitor.result != nil
+    }
 }
 
 extension SyntaxVisitorPredicate where T == Bool {
-  static func check(_ node: some SyntaxProtocol) -> Bool {
-    let visitor = Self(viewMode: .sourceAccurate)
-    visitor.result = nil
-    visitor.walk(node)
-    return visitor.result ?? false
-  }
+    static func check(_ node: some SyntaxProtocol) -> Bool {
+        let visitor = Self(viewMode: .sourceAccurate)
+        visitor.result = nil
+        visitor.walk(node)
+        return visitor.result ?? false
+    }
 }

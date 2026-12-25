@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,8 +7,9 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 @freestanding(expression)
 public macro magicNumber(_ code: String, parsing input: inout ParserSpan) =
-  #externalMacro(module: "BinaryParsingMacros", type: "MagicNumberStringMacro")
+    #externalMacro(module: "BinaryParsingMacros", type: "MagicNumberStringMacro")

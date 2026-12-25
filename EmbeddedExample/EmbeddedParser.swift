@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,27 +7,32 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 import BinaryParsingEmbedded
 
 @available(macOS 26.0, *)
 @main
 struct EmbeddedTest {
-  static func main() throws(ParsingError) {
-    let data: InlineArray<_, UInt8> = [0x0, 0x1, 0x2, 0x3, 0x4, 0x5]
-    var span = ParserSpan(data.span.bytes)
+}
 
-    let a = try Int16(parsingBigEndian: &span)
-    let b = try Int16(parsingBigEndian: &span)
-    let c = try Int16(parsingBigEndian: &span)
+@available(macOS 26.0, *)
+extension EmbeddedTest {
+    static func main() throws(ParsingError) {
+        let data: InlineArray<_, UInt8> = [0x0, 0x1, 0x2, 0x3, 0x4, 0x5]
+        var span = ParserSpan(data.span.bytes)
 
-    precondition(a == 1)
-    precondition(b == 0x203)
-    precondition(c == 0x405)
-    print("Should print '1 / 515 / 1029' on separate lines")
-    print(a)  // 1
-    print(b)  // 515
-    print(c)  // 1029
-  }
+        let a = try Int16(parsingBigEndian: &span)
+        let b = try Int16(parsingBigEndian: &span)
+        let c = try Int16(parsingBigEndian: &span)
+
+        precondition(a == 1)
+        precondition(b == 0x203)
+        precondition(c == 0x405)
+        print("Should print '1 / 515 / 1029' on separate lines")
+        print(a)  // 1
+        print(b)  // 515
+        print(c)  // 1029
+    }
 }

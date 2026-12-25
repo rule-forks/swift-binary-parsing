@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,28 +7,29 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 @usableFromInline
-struct TestError: Error, CustomStringConvertible {
-  @usableFromInline
-  var description: String
+struct TestError: Swift.Error, CustomStringConvertible {
+    @usableFromInline
+    var description: String
 
-  @usableFromInline
-  init(description: String) {
-    self.description = description
-  }
+    @usableFromInline
+    init(description: String) {
+        self.description = description
+    }
 
-  @usableFromInline
-  init() {
-    self.description = ""
-  }
+    @usableFromInline
+    init() {
+        self.description = ""
+    }
 }
 
 extension UInt32 {
-  var utf8: String {
-    withUnsafeBytes(of: self.byteSwapped) { buffer in
-      String(decoding: buffer, as: UTF8.self)
+    var utf8: String {
+        withUnsafeBytes(of: self.byteSwapped) { buffer in
+            String(decoding: buffer, as: UTF8.self)
+        }
     }
-  }
 }

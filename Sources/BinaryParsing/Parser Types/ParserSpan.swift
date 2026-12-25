@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,223 +7,272 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: reads through rule.codes' byte reader, formatted and without its comments.
 
-/// A non-owning, non-escaping view for parsing binary data.
-///
-/// You can access a `ParserSpan` from an array of bytes or a `Data` instance,
-/// or construct one from an existing `RawSpan`.
+public import Binary
+public import Byte
+public import Cardinal
+public import Ordinal
+
 public struct ParserSpan: ~Escapable, ~Copyable {
-  @usableFromInline
-  var _bytes: RawSpan
-  @usableFromInline
-  var _lowerBound: Int
-  @usableFromInline
-  var _upperBound: Int
+    @usableFromInline
+    var _reader: Binary.Reader<Swift.Span<Byte>>
 
-  /// Creates a parser span over the entire contents of the given raw span.
-  ///
-  /// The resulting `ParserSpan` has a lifetime copied from the raw span
-  /// passed as `bytes`.
-  @inlinable
-  @_lifetime(copy bytes)
-  public init(_ bytes: RawSpan) {
-    self._bytes = bytes
-    self._lowerBound = 0
-    self._upperBound = _bytes.byteCount
-  }
-
-  @inlinable
-  @_lifetime(copy other)
-  init(copying other: borrowing ParserSpan) {
-    self._bytes = other._bytes
-    self._lowerBound = other._lowerBound
-    self._upperBound = other._upperBound
-  }
-
-  @unsafe
-  @inlinable
-  @_lifetime(borrow buffer)
-  public init(_unsafeBytes buffer: UnsafeRawBufferPointer) {
-    self._bytes = unsafe RawSpan(_unsafeBytes: buffer)
-    self._lowerBound = 0
-    self._upperBound = _bytes.byteCount
-  }
-
-  /// The number bytes of available for reading in this span.
-  @inlinable
-  public var count: Int {
-    _upperBound &- _lowerBound
-  }
-
-  /// A Boolean value indicating whether this span is empty.
-  @inlinable
-  public var isEmpty: Bool {
-    _lowerBound == _upperBound
-  }
-
-  /// A raw span over the current memory represented by this parser span.
-  ///
-  /// The resulting `RawSpan` has a lifetime copied from this parser span.
-  public var bytes: RawSpan {
     @inlinable
-    @_lifetime(copy self)
-    borrowing get {
-      unsafe _bytes.extracting(
-        unchecked: Range(uncheckedBounds: (_lowerBound, _upperBound)))
+    @_lifetime(copy bytes)
+    public init(_ bytes: RawSpan) {
+        self._reader = Binary.Reader(
+            storage: unsafe Swift.Span<Byte>(_bytes: bytes)
+        )
     }
-  }
+
+    @inlinable
+    @_lifetime(copy other)
+    init(copying other: borrowing ParserSpan) {
+        self._reader = Self._window(
+            other._reader.storage,
+            other._lowerBound,
+            other._upperBound
+        )
+    }
+
+    @unsafe
+    @inlinable
+    @_lifetime(borrow buffer)
+    public init(_unsafeBytes buffer: UnsafeRawBufferPointer) {
+        let bytes = unsafe RawSpan(_unsafeBytes: buffer)
+        self._reader = Binary.Reader(
+            storage: unsafe Swift.Span<Byte>(_bytes: bytes)
+        )
+    }
 }
 
 extension ParserSpan: Sendable {}
 
 extension ParserSpan {
-  /// The offset of the start of this parser span within the original memory
-  /// region.
-  public var startPosition: Int { _lowerBound }
+    public var startPosition: Int { _lowerBound }
 
-  /// The offset of the end of this parser span within the original memory
-  /// region.
-  public var endPosition: Int { _upperBound }
+    public var endPosition: Int { _upperBound }
 
-  var description: String {
-    let lowerBoundToShow = (_lowerBound / 16) * 16
-    let upperBoundToShow = max(_lowerBound + 64, _bytes.byteCount)
-    return "ParserSpan[\(lowerBoundToShow)-\(upperBoundToShow)]"
-  }
-}
-
-// MARK: Dividing API (Internal)
-
-extension ParserSpan {
-  /// Divides the buffer at the given index, returning the prefixed portion.
-  ///
-  /// After calling, this buffer becomes the suffix portion.
-  ///
-  /// - Precondition: `index` must in the range `startPosition...endPosition`.
-  @inlinable
-  @_lifetime(copy self)
-  mutating func divide(at index: Int) -> ParserSpan {
-    precondition(index >= _lowerBound)
-    precondition(index <= _upperBound)
-    var result = ParserSpan(copying: self)
-    result._upperBound = index
-    self._lowerBound = index
-    return result
-  }
-
-  /// Divides the buffer at the given offset, returning the prefixed portion.
-  ///
-  /// After calling, this buffer becomes the suffix portion.
-  ///
-  /// - Precondition: `offset` must in the range `0...count`.
-  @inlinable
-  @_lifetime(copy self)
-  mutating func divide(atOffset offset: Int) -> ParserSpan {
-    divide(at: startPosition &+ offset)
-  }
-
-  @usableFromInline
-  subscript(offset i: Int) -> UInt8 {
-    precondition(i >= 0)
-    precondition(i < count)
-    return unsafe _bytes.unsafeLoad(
-      fromUncheckedByteOffset: _lowerBound &+ i,
-      as: UInt8.self)
-  }
-
-  @usableFromInline
-  @_lifetime(copy self)
-  consuming func extracted() -> ParserSpan {
-    Self(bytes)
-  }
-}
-
-extension ParserSpan {
-  @_alwaysEmitIntoClient
-  @inlinable
-  @unsafe
-  public func withUnsafeBytes<T, E>(
-    _ body: (UnsafeRawBufferPointer) throws(E) -> T
-  ) throws(E) -> T {
-    try unsafe _bytes.withUnsafeBytes { (fullBuffer) throws(E) in
-      let buffer = unsafe UnsafeRawBufferPointer(
-        rebasing: fullBuffer[_lowerBound..<_upperBound])
-      return try unsafe body(buffer)
+    var description: String {
+        let lowerBoundToShow = (_lowerBound / 16) * 16
+        let upperBoundToShow = max(_lowerBound + 64, _bytes.byteCount)
+        return "ParserSpan[\(lowerBoundToShow)-\(upperBoundToShow)]"
     }
-  }
 }
 
 extension ParserSpan {
-  @_lifetime(copy self)
-  @usableFromInline
-  internal mutating func _divide(
-    atByteOffset count: some FixedWidthInteger
-  ) throws(ParsingError) -> ParserSpan {
-    guard let count = Int(exactly: count), count >= 0 else {
-      throw ParsingError(status: .invalidValue, location: startPosition)
+    @inlinable
+    @_lifetime(copy self)
+    mutating func divide(at index: Int) -> ParserSpan {
+        precondition(index >= _lowerBound)
+        precondition(index <= _upperBound)
+        do {
+            let piece = try _reader.split(Cardinal(UInt(index &- _lowerBound)))
+            return ParserSpan(_piece: piece)
+        } catch {
+            preconditionFailure("a division is within the span")
+        }
     }
-    guard self.count >= count else {
-      throw ParsingError(status: .insufficientData, location: startPosition)
+
+    @inlinable
+    @_lifetime(copy piece)
+    init(_piece piece: consuming Binary.Reader<Swift.Span<Byte>>) {
+        self._reader = piece
     }
-    return divide(atOffset: count)
-  }
+
+    @inlinable
+    @_lifetime(copy self)
+    mutating func divide(atOffset offset: Int) -> ParserSpan {
+        divide(at: startPosition &+ offset)
+    }
+
+    @usableFromInline
+    subscript(offset i: Int) -> UInt8 {
+        precondition(i >= 0)
+        precondition(i < count)
+        return _reader.storage[_lowerBound &+ i].bitPattern
+    }
+
+    @usableFromInline
+    @_lifetime(copy self)
+    consuming func extracted() -> ParserSpan {
+        Self(bytes)
+    }
 }
 
 extension ParserSpan {
-  @inlinable
-  @discardableResult
-  mutating func consume() -> UInt8? {
-    guard !isEmpty else { return nil }
-    return unsafe consumeUnchecked()
-  }
-
-  @unsafe
-  @inlinable
-  #if compiler(<6.3)
-  @_lifetime(copy self)
-  #endif
-  mutating func consumeUnchecked(type: UInt8.Type = UInt8.self) -> UInt8 {
-    defer { _lowerBound &+= 1 }
-    return unsafe _bytes.unsafeLoad(
-      fromUncheckedByteOffset: _lowerBound,
-      as: UInt8.self)
-  }
-
-  @unsafe
-  @inlinable
-  #if compiler(<6.3)
-  @_lifetime(copy self)
-  #endif
-  mutating func consumeUnchecked<T: FixedWidthInteger & BitwiseCopyable>(
-    type: T.Type
-  ) -> T {
-    defer { _lowerBound += MemoryLayout<T>.stride }
-    return unsafe _bytes.unsafeLoadUnaligned(
-      fromUncheckedByteOffset: _lowerBound,
-      as: T.self)
-  }
+    @_alwaysEmitIntoClient
+    @inlinable
+    @unsafe
+    public func withUnsafeBytes<T, E>(
+        _ body: (UnsafeRawBufferPointer) throws(E) -> T
+    ) throws(E) -> T {
+        try _bytes.withUnsafeBytes { fullBuffer throws(E) in
+            let buffer = unsafe UnsafeRawBufferPointer(
+                rebasing: fullBuffer[_lowerBound..<_upperBound]
+            )
+            return try unsafe body(buffer)
+        }
+    }
 }
 
 extension ParserSpan {
-  /// Perform the given operation on a copy of this span, applying the
-  /// mutations only upon success.
-  ///
-  /// Use this method when parsing with multiple stages, where a failure in a
-  /// later stage might render the entire parsing operation a failure. Using
-  /// `atomically` guarantees that the input span isn't modified in that case.
-  @inlinable
-  #if compiler(<6.3)
-  @_lifetime(&self)
-  #endif
-  public mutating func atomically<T, E>(
-    _ body: (inout ParserSpan) throws(E) -> T
-  ) throws(E) -> T {
-    // Make a mutable copy to perform the work in `body`.
-    var copy = ParserSpan(copying: self)
-    let result = try body(&copy)
-    // `body` didn't throw, so update `self`.
-    self = copy
-    return result
-  }
+    @_lifetime(copy self)
+    @usableFromInline
+    internal mutating func _divide(
+        atByteOffset count: some FixedWidthInteger
+    ) throws(ParsingError) -> ParserSpan {
+        guard let count = Int(exactly: count), count >= 0 else {
+            throw ParsingError(status: .invalidValue, location: startPosition)
+        }
+        guard self.count >= count else {
+            throw ParsingError(status: .insufficientData, location: startPosition)
+        }
+        return divide(atOffset: count)
+    }
+}
+
+extension ParserSpan {
+    @inlinable
+    @discardableResult
+    mutating func consume() -> UInt8? {
+        do {
+            return try _reader.byte().bitPattern
+        } catch {
+            return nil
+        }
+    }
+
+    @unsafe
+    @inlinable
+    #if compiler(<6.3)
+        @_lifetime(copy self)
+    #endif
+    mutating func consumeUnchecked(type: UInt8.Type = UInt8.self) -> UInt8 {
+        guard let byte = consume() else {
+            preconditionFailure("a byte is left to consume")
+        }
+        return byte
+    }
+
+    @unsafe
+    @inlinable
+    #if compiler(<6.3)
+        @_lifetime(copy self)
+    #endif
+    mutating func consumeUnchecked<T: FixedWidthInteger & BitwiseCopyable>(
+        type: T.Type
+    ) -> T {
+        #if _endian(little)
+            return unsafe _load(T.self, byteCount: T.bitWidth / 8, endianness: .little)
+        #else
+            return unsafe _load(T.self, byteCount: T.bitWidth / 8, endianness: .big)
+        #endif
+    }
+
+    @unsafe
+    @inlinable
+    #if compiler(<6.3)
+        @_lifetime(copy self)
+    #endif
+    mutating func _load<T: FixedWidthInteger>(
+        _: T.Type,
+        byteCount: Int,
+        endianness: Binary.Endianness
+    ) -> T {
+        do {
+            return try _reader.integer(
+                T.self,
+                byteCount: Cardinal(UInt(byteCount)),
+                endianness: endianness
+            )
+        } catch {
+            preconditionFailure("the bytes of an integer are within the span")
+        }
+    }
+}
+
+extension ParserSpan {
+    @inlinable
+    #if compiler(<6.3)
+        @_lifetime(&self)
+    #endif
+    public mutating func atomically<T, E>(
+        _ body: (inout ParserSpan) throws(E) -> T
+    ) throws(E) -> T {
+        var copy = ParserSpan(copying: self)
+        let result = try body(&copy)
+        self = copy
+        return result
+    }
+}
+
+extension ParserSpan {
+
+    @inlinable
+    @_lifetime(copy storage)
+    static func _window(
+        _ storage: Swift.Span<Byte>,
+        _ lower: Int,
+        _ upper: Int
+    ) -> Binary.Reader<Swift.Span<Byte>> {
+        do {
+            return try Binary.Reader(
+                storage: storage,
+                start: Ordinal(UInt(lower)),
+                end: Ordinal(UInt(upper))
+            )
+        } catch {
+            preconditionFailure("a parser span is within its memory")
+        }
+    }
+
+    @usableFromInline
+    var _bytes: RawSpan {
+        @inlinable
+        @_lifetime(copy self)
+        borrowing get {
+            unsafe _reader.storage.bytes
+        }
+    }
+
+    @inlinable
+    var _lowerBound: Int {
+        Int(bitPattern: _reader.index)
+    }
+
+    @inlinable
+    var _upperBound: Int {
+        Int(bitPattern: _reader.end)
+    }
+
+    @inlinable
+    #if compiler(<6.3)
+        @_lifetime(&self)
+    #endif
+    mutating func _bound(_ lower: Int, _ upper: Int) {
+        _reader = Self._window(_reader.storage, lower, upper)
+    }
+
+    @inlinable
+    public var count: Int {
+        _upperBound &- _lowerBound
+    }
+
+    @inlinable
+    public var isEmpty: Bool {
+        _lowerBound == _upperBound
+    }
+
+    public var bytes: RawSpan {
+        @inlinable
+        @_lifetime(copy self)
+        borrowing get {
+            unsafe _bytes.extracting(
+                unchecked: Range(uncheckedBounds: (_lowerBound, _upperBound))
+            )
+        }
+    }
 }

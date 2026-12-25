@@ -1,107 +1,47 @@
-# Swift Binary Parsing
+# apple-swift-binary-parsing
 
-A library for building safe, efficient binary parsers in Swift.
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-## Tools for safe parsing
+A fork of `apple/swift-binary-parsing`. Not affiliated with `apple`.
 
-The `BinaryParsing` library provides a set of tools for safely parsing binary
-data, while managing type and memory safety and eliminating common value-based 
-undefined behavior, such as integer overflow. The library provides:
+The API of [swift-binary-parsing](https://github.com/apple/swift-binary-parsing) 0.0.4, over rule.codes.
 
-- `ParserSpan` and `ParserRange`: a raw span that is designed for efficient 
-  consumption of binary data, and a range type that represents a portion of that
-  span for deferred processing. A `ParserSpan` is most often consumed from the 
-  front, and also supports seeking operations throughout the span.
-- Parsing initializers for standard library integer types, strings, arrays, and
-  ranges, that specifically enable safe parsing practices. The library also 
-  provides parsing initializers that validate the result for `RawRepresentable`
-  types.
-- Optional-producing operators and throwing methods for common arithmetic and
-  other operations, for calculations with untrusted parsed values.
-- Adapters for data and collection types to make parsing simple at the call 
-  site. 
-  
-## Examples
+Code that is written against swift-binary-parsing builds against this package when its manifest changes the lines below. The module is still `BinaryParsing`, and swift-binary-parsing's own tests pass against it.
 
-Write your own parsers following the convention of the library's parsing 
-initializers, consuming an `inout ParserSpan`. The following sample shows a 
-parser for the fixed-size header of the QOI image format: 
+| swift-binary-parsing's name | What gives it here |
+|---|---|
+| `ParserSpan`: reading, dividing and seeking within borrowed bytes | `Binary.Reader` of [binary](https://github.com/rule-codes/binary) |
+| The integer initializers, of any width and byte order, and LEB128 | `Binary.Reader`; this package keeps the original's padding rules and error positions |
+| `ParsingError`, `ParserRange`, `Endianness`, the string, array and range initializers, the optional operators and `#magicNumber` | swift-binary-parsing's code |
 
 ```swift
-import BinaryParsing
+// swift-binary-parsing's package
+.package(url: "https://github.com/apple/swift-binary-parsing", from: "0.0.4")
+.product(name: "BinaryParsing", package: "swift-binary-parsing")
 
-extension QOI.Header {
-  init(parsing input: inout ParserSpan) throws {
-    let magic = try UInt32(parsingBigEndian: &input)
-    guard magic == 0x71_6f_69_66 else {
-      throw QOIError()
-    }
-    
-    // Loading 'Int' requires a byte count or guaranteed-size storage
-    self.width = try Int(parsing: &input, storedAsBigEndian: UInt32.self)
-    self.height = try Int(parsing: &input, storedAsBigEndian: UInt32.self)
-    // 'Channels' and 'ColorSpace' are single-byte raw-representable custom types
-    self.channels = try Channels(parsing: &input)
-    self.colorspace = try ColorSpace(parsing: &input)
-    
-    // Simplify overflow checking with optional operators (optionators?)
-    guard let pixelCount = width *? height,
-      width > 0, height > 0,
-      pixelCount <= maxPixelCount 
-    else { throw QOIError() }
-    self.pixelCount = pixelCount
-  }
-}
+// This fork
+.package(url: "https://github.com/rule-forks/apple-swift-binary-parsing", branch: "main")
+.product(name: "BinaryParsing", package: "apple-swift-binary-parsing")
 ```
 
-The project includes a variety of example parsers, demonstrating different 
-attributes of binary formats:
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
-- [Binary Property Lists](https://github.com/apple/swift-binary-parsing/blob/main/Examples/BPListParser/BinaryPList.swift)
-- [ELF](https://github.com/apple/swift-binary-parsing/blob/main/Examples/ELFParser/ELF%2BParsing.swift)
-- [LZ4](https://github.com/apple/swift-binary-parsing/blob/main/Examples/LZ4Parser/LZ4.swift)
-- [PCAP-NG](https://github.com/apple/swift-binary-parsing/blob/main/Examples/PCAPNGParser/PCAPNG.swift)
-- [PNG](https://github.com/apple/swift-binary-parsing/blob/main/Examples/PNGParser/PNG.swift)
-- [QOI](https://github.com/apple/swift-binary-parsing/blob/main/Examples/QOIParser/QOI.swift)
+```swift
+platforms: [.macOS("27.0"), .iOS("27.0")]
+```
 
-Use the `parser-test` executable to test out these different parsers, or pass
-`--type raw` to "parse" into a raw binary output:
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it.
 
-<pre><code>
-<b>$ swift run parser-test Data/PNG/tiny.png</b>
-PNG Header:
-- width: 221
-- height: 217
-- bitDepth: 8
-- colorType: trueColor
-- interlaced: false
-----
-Other (iCCP): 3135 bytes
-...
-<b>$ swift run parser-test --type raw Data/PNG/tiny.png</b>
-0000 │ 89 50 4E 47 ┊ 0D 0A 1A 0A ┊ 00 00 00 0D ┊ 49 48 44 52   .PNG........IHDR
-0010 │ 00 00 00 DD ┊ 00 00 00 D9 ┊ 08 02 00 00 ┊ 00 2B 37 A2   .............+7.
-0020 │ 5B 00 00 0C ┊ 3F 69 43 43 ┊ 50 49 43 43 ┊ 20 50 72 6F   [...?iCCPICC Pro
-0030 │ 66 69 6C 65 ┊ 00 00 48 89 ┊ 95 57 07 58 ┊ 53 C9 16 9E   file..H..W.XS...
-0040 │ 5B 92 90 90 ┊ 84 12 40 40 ┊ 4A E8 4D 10 ┊ A9 01 A4 84   [.....@@J.M.....
-...
-</code></pre>
+Where another dependency still takes the original, the root package also sets a mirror, with the original's URL exactly as that dependency writes it, `.git` included:
 
-## Project Status
+```sh
+swift package config set-mirror --original https://github.com/apple/swift-binary-parsing --mirror https://github.com/rule-forks/apple-swift-binary-parsing
+```
 
-Because the `BinaryParsing` library is under active development,
-source-stability is only guaranteed within minor versions (e.g. between `0.0.3` and `0.0.4`).
-If you don't want potentially source-breaking package updates,
-you can specify your package dependency using `.upToNextMinorVersion(from: "0.0.1")` instead.
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. The original's sources are here in rule.codes' format and without their comments. Its Embedded target is kept in the manifest and has not been built here. The original's `parser-test` executable, which is no product of it, is not here. No rule.codes package depends on this one.
 
-When the package reaches a 1.0.0 release, the public API of the `swift-binary-parsing` package
-will consist of non-underscored declarations that are marked public in the `BinaryParsing` module.
-Interfaces that aren't part of the public API may continue to change in any release,
-including the package’s examples, tests, utilities, and documentation. 
+`Tests/Same Input` gives this package and the original the same bytes and reads, made from a seed, and `rule codes fork input` compares what comes out.
 
-Future minor versions of the package may introduce changes to these rules as needed.
+## License
 
-We want this package to quickly embrace Swift language and toolchain improvements that are relevant to its mandate.
-Accordingly, from time to time,
-we expect that new versions of this package will require clients to upgrade to a more recent Swift toolchain release.
-Requiring a new Swift release will only require a minor version bump.
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The code, names, tests and examples of swift-binary-parsing are Apple Inc.'s and the Swift project authors', under the Apache License 2.0 with Runtime Library Exception in `LICENSE-APACHE`. Each file that comes from it keeps its notice, and each one changed here says so.

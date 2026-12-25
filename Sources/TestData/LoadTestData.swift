@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,16 +7,17 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 import Foundation
 
 public func testData(named name: String) -> Data? {
-  url(forTestNamed: name).flatMap {
-    try? Data(contentsOf: $0)
-  }
+    url(forTestNamed: name).flatMap {
+        try? Data(contentsOf: $0)
+    }
 }
 
 func url(forTestNamed name: String) -> URL? {
-  Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Data")
+    Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Data")
 }

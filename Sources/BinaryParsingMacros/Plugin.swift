@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,15 +7,16 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 import SwiftCompilerPlugin
 import SwiftSyntaxMacros
 
 @main
 struct ParserMacroPlugin: CompilerPlugin {
-  var providingMacros: [Macro.Type] = [
-    ParserMacro.self,
-    MagicNumberStringMacro.self,
-  ]
+    var providingMacros: [Macro.Type] = [
+        ParserMacro.self,
+        MagicNumberStringMacro.self,
+    ]
 }

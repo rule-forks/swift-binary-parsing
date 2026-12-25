@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Binary Parsing open source project
 //
@@ -7,174 +7,159 @@
 //
 // See https://swift.org/LICENSE.txt for license information
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+// Changed by rule.codes: formatted, without its comments, and split or adapted where needed.
 
 extension Collection {
-  /// Returns the element at the given index, throwing an error if the index is
-  /// not in bounds.
-  @inlinable
-  public subscript(throwing i: Index) -> Element {
-    get throws(ParsingError) {
-      guard (startIndex..<endIndex).contains(i) else {
-        throw ParsingError(statusOnly: .invalidValue)
-      }
-      return self[i]
+    @inlinable
+    public subscript(throwing i: Index) -> Element {
+        get throws(ParsingError) {
+            guard (startIndex..<endIndex).contains(i) else {
+                throw ParsingError(statusOnly: .invalidValue)
+            }
+            return self[i]
+        }
     }
-  }
 
-  /// Returns the subsequence in the given range, throwing an error if the range
-  /// is not in bounds.
-  @inlinable
-  public subscript(throwing bounds: Range<Index>) -> SubSequence {
-    get throws(ParsingError) {
-      guard bounds.lowerBound >= startIndex && bounds.upperBound <= endIndex
-      else { throw ParsingError(statusOnly: .invalidValue) }
-      return self[bounds]
+    @inlinable
+    public subscript(throwing bounds: Range<Index>) -> SubSequence {
+        get throws(ParsingError) {
+            guard bounds.lowerBound >= startIndex && bounds.upperBound <= endIndex
+            else { throw ParsingError(statusOnly: .invalidValue) }
+            return self[bounds]
+        }
     }
-  }
 }
 
 extension Optional {
-  /// The value wrapped by this optional.
-  ///
-  /// If this optional is `nil`, accessing the `unwrapped` property throws an
-  /// error.
-  @inlinable
-  public var unwrapped: Wrapped {
-    get throws(ParsingError) {
-      switch self {
-      case .some(let v): return v
-      case .none:
-        throw ParsingError(statusOnly: .invalidValue)
-      }
+    @inlinable
+    public var unwrapped: Wrapped {
+        get throws(ParsingError) {
+            switch self {
+            case .some(let v): return v
+
+            case .none:
+                throw ParsingError(statusOnly: .invalidValue)
+            }
+        }
     }
-  }
 }
 
 extension BinaryInteger {
-  /// Creates a new value from the given integer, throwing if the value would
-  /// overflow.
-  @inlinable
-  public init(throwingOnOverflow other: some BinaryInteger) throws(ParsingError)
-  {
-    guard let newValue = Self(exactly: other) else {
-      throw ParsingError(statusOnly: .invalidValue)
+    @inlinable
+    public init(throwingOnOverflow other: some BinaryInteger) throws(ParsingError) {
+        guard let newValue = Self(exactly: other) else {
+            throw ParsingError(statusOnly: .invalidValue)
+        }
+        self = newValue
     }
-    self = newValue
-  }
 }
 
 extension FixedWidthInteger {
-  // MARK: Nonmutating arithmetic
 
-  /// Returns the sum of this value and the given value, throwing an error if
-  /// overflow occurrs.
-  @inlinable
-  public func addingThrowingOnOverflow(_ other: Self) throws(ParsingError)
-    -> Self
-  {
-    let (result, overflow) = addingReportingOverflow(other)
-    if overflow {
-      throw ParsingError(statusOnly: .invalidValue)
+    @inlinable
+    public func addingThrowingOnOverflow(
+        _ other: Self
+    ) throws(ParsingError)
+        -> Self
+    {
+        let (result, overflow) = addingReportingOverflow(other)
+        if overflow {
+            throw ParsingError(statusOnly: .invalidValue)
+        }
+        return result
     }
-    return result
-  }
 
-  /// Returns the difference obtained by subtracting the given value from this
-  /// value, throwing an error if overflow occurrs.
-  @inlinable
-  public func subtractingThrowingOnOverflow(_ other: Self) throws(ParsingError)
-    -> Self
-  {
-    let (result, overflow) = subtractingReportingOverflow(other)
-    if overflow {
-      throw ParsingError(statusOnly: .invalidValue)
+    @inlinable
+    public func subtractingThrowingOnOverflow(
+        _ other: Self
+    ) throws(ParsingError)
+        -> Self
+    {
+        let (result, overflow) = subtractingReportingOverflow(other)
+        if overflow {
+            throw ParsingError(statusOnly: .invalidValue)
+        }
+        return result
     }
-    return result
-  }
 
-  /// Returns the product of this value and the given value, throwing an error
-  /// if overflow occurrs.
-  @inlinable
-  public func multipliedThrowingOnOverflow(by other: Self) throws(ParsingError)
-    -> Self
-  {
-    let (result, overflow) = multipliedReportingOverflow(by: other)
-    if overflow {
-      throw ParsingError(statusOnly: .invalidValue)
+    @inlinable
+    public func multipliedThrowingOnOverflow(
+        by other: Self
+    ) throws(ParsingError)
+        -> Self
+    {
+        let (result, overflow) = multipliedReportingOverflow(by: other)
+        if overflow {
+            throw ParsingError(statusOnly: .invalidValue)
+        }
+        return result
     }
-    return result
-  }
 
-  /// Returns the quotient obtained by dividing this value by the given value,
-  /// throwing an error if overflow occurrs.
-  @inlinable
-  public func dividedThrowingOnOverflow(by other: Self) throws(ParsingError)
-    -> Self
-  {
-    let (result, overflow) = dividedReportingOverflow(by: other)
-    if overflow {
-      throw ParsingError(statusOnly: .invalidValue)
+    @inlinable
+    public func dividedThrowingOnOverflow(
+        by other: Self
+    ) throws(ParsingError)
+        -> Self
+    {
+        let (result, overflow) = dividedReportingOverflow(by: other)
+        if overflow {
+            throw ParsingError(statusOnly: .invalidValue)
+        }
+        return result
     }
-    return result
-  }
 
-  /// Returns the remainder after dividing this value by the given value,
-  /// throwing an error if overflow occurrs.
-  @inlinable
-  public func remainderThrowingOnOverflow(dividingBy other: Self)
-    throws(ParsingError) -> Self
-  {
-    let (result, overflow) = remainderReportingOverflow(dividingBy: other)
-    if overflow {
-      throw ParsingError(statusOnly: .invalidValue)
+    @inlinable
+    public func remainderThrowingOnOverflow(
+        dividingBy other: Self
+    )
+        throws(ParsingError) -> Self
+    {
+        let (result, overflow) = remainderReportingOverflow(dividingBy: other)
+        if overflow {
+            throw ParsingError(statusOnly: .invalidValue)
+        }
+        return result
     }
-    return result
-  }
 
-  // MARK: Mutating arithmetic
+    @inlinable
+    public mutating func addThrowingOnOverflow(_ other: Self) throws(ParsingError) {
+        self = try self.addingThrowingOnOverflow(other)
+    }
 
-  /// Adds the given value to this value, throwing an error if overflow
-  /// occurrs.
-  @inlinable
-  public mutating func addThrowingOnOverflow(_ other: Self) throws(ParsingError)
-  {
-    self = try self.addingThrowingOnOverflow(other)
-  }
+    @inlinable
+    public mutating func subtractThrowingOnOverflow(
+        _ other: Self
+    )
+        throws(ParsingError)
+    {
+        self = try self.subtractingThrowingOnOverflow(other)
+    }
 
-  /// Subtracts the given value from this value, throwing an error if overflow
-  /// occurrs.
-  @inlinable
-  public mutating func subtractThrowingOnOverflow(_ other: Self)
-    throws(ParsingError)
-  {
-    self = try self.subtractingThrowingOnOverflow(other)
-  }
+    @inlinable
+    public mutating func multiplyThrowingOnOverflow(
+        by other: Self
+    )
+        throws(ParsingError)
+    {
+        self = try self.multipliedThrowingOnOverflow(by: other)
+    }
 
-  /// Multiplies this value by the given value, throwing an error if overflow
-  /// occurrs.
-  @inlinable
-  public mutating func multiplyThrowingOnOverflow(by other: Self)
-    throws(ParsingError)
-  {
-    self = try self.multipliedThrowingOnOverflow(by: other)
-  }
+    @inlinable
+    public mutating func divideThrowingOnOverflow(
+        by other: Self
+    )
+        throws(ParsingError)
+    {
+        self = try self.dividedThrowingOnOverflow(by: other)
+    }
 
-  /// Divides this value by the given value, throwing an error if overflow
-  /// occurrs.
-  @inlinable
-  public mutating func divideThrowingOnOverflow(by other: Self)
-    throws(ParsingError)
-  {
-    self = try self.dividedThrowingOnOverflow(by: other)
-  }
-
-  /// Replacees this value with the remainder of dividing by the given value,
-  /// throwing an error if overflow occurrs.
-  @inlinable
-  public mutating func formRemainderThrowingOnOverflow(dividingBy other: Self)
-    throws(ParsingError)
-  {
-    self = try self.remainderThrowingOnOverflow(dividingBy: other)
-  }
+    @inlinable
+    public mutating func formRemainderThrowingOnOverflow(
+        dividingBy other: Self
+    )
+        throws(ParsingError)
+    {
+        self = try self.remainderThrowingOnOverflow(dividingBy: other)
+    }
 }
