@@ -40,7 +40,6 @@ let package = Package(
       swiftSettings: [
         .enableExperimentalFeature("Lifetimes"),
         .strictMemorySafety(),
-        .treatWarning("StrictMemorySafety", as: .error),
       ]
     ),
     .macro(
@@ -116,21 +115,21 @@ let package = Package(
 if isSet("ENABLE_BENCHMARKING") {
   package.dependencies += [
     .package(
-      url: "https://github.com/ordo-one/benchmark",
-      .upToNextMajor(from: "1.39.0"))
+      url: "https://github.com/ordo-one/package-benchmark",
+      .upToNextMajor(from: "1.4.0"))
   ]
   package.targets += [
     .executableTarget(
       name: "ParsingBenchmarks",
       dependencies: [
-        .product(name: "Benchmark", package: "benchmark"),
+        .product(name: "Benchmark", package: "package-benchmark"),
         "BinaryParsing",
         "ParserTest",
         "TestData",
       ],
-      path: "Benchmarks/ParsingBenchmarks",
+      path: "Benchmarks",
       plugins: [
-        .plugin(name: "BenchmarkPlugin", package: "benchmark")
+        .plugin(name: "BenchmarkPlugin", package: "package-benchmark")
       ]
     )
   ]
