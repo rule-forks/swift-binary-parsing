@@ -1,4 +1,4 @@
-# apple-swift-binary-parsing
+# swift-binary-parsing
 
 Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
@@ -20,8 +20,8 @@ Code that is written against swift-binary-parsing builds against this package wh
 .product(name: "BinaryParsing", package: "swift-binary-parsing")
 
 // This fork
-.package(url: "https://github.com/rule-forks/apple-swift-binary-parsing", branch: "main")
-.product(name: "BinaryParsing", package: "apple-swift-binary-parsing")
+.package(url: "https://github.com/rule-forks/swift-binary-parsing", branch: "main")
+.product(name: "BinaryParsing", package: "swift-binary-parsing")
 ```
 
 On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
@@ -30,12 +30,12 @@ On Apple platforms the manifest also declares at least version 27 for each platf
 platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it.
+SwiftPM names a package by the last part of its URL, and the fork's is the original's, so each `package:` name stays as it is.
 
 Where another dependency still takes the original, the root package also sets a mirror, with the original's URL exactly as that dependency writes it, `.git` included:
 
 ```sh
-swift package config set-mirror --original https://github.com/apple/swift-binary-parsing --mirror https://github.com/rule-forks/apple-swift-binary-parsing
+swift package config set-mirror --original https://github.com/apple/swift-binary-parsing --mirror https://github.com/rule-forks/swift-binary-parsing
 ```
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. The original's sources are here in rule.codes' format and without their comments. Its Embedded target is kept in the manifest and has not been built here. The original's `parser-test` executable, which is no product of it, is not here. No rule.codes package depends on this one.

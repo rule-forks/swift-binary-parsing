@@ -17,7 +17,7 @@ import Foundation
 import PackageDescription
 
 let package = Package(
-    name: "apple-swift-binary-parsing",
+    name: "swift-binary-parsing",
     platforms: [
         .macOS(.v27), .iOS(.v27), .watchOS(.v27), .tvOS(.v27), .visionOS(.v27),
     ],
